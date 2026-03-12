@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FutbolRed ⚽</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07100a;--card:#0c170e;--border:#182618;--gray:#1a2a1c;--gray2:#0f1a10;
+  --white:#edf4ed;--text:#b8d4b8;--dim:#567056;
+  --green:#00c853;--lime:#22f078;--gold:#ffd600;--red:#ff1744;
+}
+html,body{background:var(--bg);color:var(--white);font-family:'Barlow',sans-serif;min-height:100vh;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 90px,rgba(0,200,83,.014) 90px,rgba(0,200,83,.014) 91px),
+    repeating-linear-gradient(90deg,transparent,transparent 90px,rgba(0,200,83,.009) 90px,rgba(0,200,83,.009) 91px);}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+button,input,textarea{font-family:'Barlow',sans-serif;cursor:pointer}
+input,textarea{cursor:text}
+
+/* ─── LAYOUT ─── */
+#app{display:flex;max-width:1300px;margin:0 auto;min-height:100vh}
+#sidebar{width:260px;position:fixed;top:0;left:50%;transform:translateX(-650px);height:100vh;
+  overflow-y:auto;background:var(--bg);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:100}
+#main{margin-left:260px;margin-right:300px;flex:1;border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh}
+#rp{width:300px;position:fixed;top:0;right:50%;transform:translateX(650px);
+  height:100vh;overflow-y:auto;padding:16px 14px;border-left:1px solid var(--border)}
+
+/* ─── SIDEBAR ─── */
+.logo{padding:22px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo span:first-child{font-size:2rem}
+.logo span:last-child{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--lime),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+nav{padding:10px;flex:1}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;
+  color:var(--text);font-weight:600;font-size:.97rem;border:none;background:none;
+  width:100%;text-align:left;transition:all .2s}
+.nv:hover,.nv.on{background:var(--gray2);color:var(--white)}
+.nv.on{color:var(--lime)}
+.nv i{font-size:1.2rem;width:22px;text-align:center;font-style:normal}
+#sb-usr{padding:14px;border-top:1px solid var(--border);display:none;align-items:center;gap:10px;cursor:pointer}
+.sbav{width:40px;height:40px;border-radius:50%;background:var(--gray2);display:flex;align-items:center;
+  justify-content:center;font-size:1.3rem;border:2px solid var(--lime);flex-shrink:0}
+
+/* ─── STICKY HEADER ─── */
+.sth{position:sticky;top:0;background:rgba(7,16,10,.94);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);z-index:10}
+.tabs{display:flex}
+.tab{flex:1;padding:16px;text-align:center;font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;font-size:.97rem;letter-spacing:1px;color:var(--dim);
+  border-bottom:3px solid transparent;transition:all .2s;cursor:pointer}
+.tab.on{color:var(--lime);border-bottom-color:var(--lime)}
+
+/* ─── SECTIONS ─── */
+.sec{display:none}.sec.on{display:block}
+
+/* ─── COMPOSER ─── */
+#composer{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;gap:12px}
+.cav{width:44px;height:44px;border-radius:50%;background:var(--gray2);display:flex;
+  align-items:center;justify-content:center;font-size:1.4rem;border:2px solid var(--green);flex-shrink:0}
+#c-right{flex:1;display:flex;flex-direction:column;gap:9px}
+#post-inp{background:none;border:none;outline:none;color:var(--white);font-size:1rem;
+  resize:none;min-height:54px;width:100%}
+#post-inp::placeholder{color:var(--dim)}
+.cact{display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--border);padding-top:9px}
+.cicos{display:flex;gap:8px}
+.cico{background:none;border:none;color:var(--lime);font-size:1rem;padding:4px;border-radius:50%;transition:background .2s}
+.cico:hover{background:rgba(0,200,83,.1)}
+#post-btn{background:var(--green);color:#000;border:none;font-family:'Barlow Condensed',sans-serif;
+  font-size:.95rem;font-weight:700;letter-spacing:1px;padding:9px 22px;border-radius:999px;transition:all .2s}
+#post-btn:hover{background:var(--lime);transform:scale(1.03)}
+#post-btn:disabled{opacity:.4;transform:none}
+
+/* ─── POSTS ─── */
+.post{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;gap:12px;transition:background .15s}
+.post:hover{background:rgba(255,255,255,.011)}
+.pav{width:44px;height:44px;border-radius:50%;background:var(--gray2);display:flex;align-items:center;
+  justify-content:center;font-size:1.35rem;border:2px solid var(--border);flex-shrink:0}
+.pr{flex:1;min-width:0}
+.ph{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.pn{font-weight:700;font-size:.92rem}
+.pt{color:var(--dim);font-size:.79rem}
+.ptxt{font-size:.97rem;line-height:1.55;margin-bottom:10px}
+.pacts{display:flex;gap:20px}
+.pa{display:flex;align-items:center;gap:4px;color:var(--dim);font-size:.8rem;
+  background:none;border:none;transition:color .2s}
+.pa:hover{color:var(--lime)}
+.pa.liked{color:var(--red)}
+
+/* ─── TODAY PAGE ─── */
+.today-top{padding:18px 20px 0;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(0,200,83,.038) 0%,transparent 100%)}
+.today-ttl{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;
+  background:linear-gradient(90deg,var(--lime),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.today-dt{font-family:'Barlow Condensed',sans-serif;color:var(--dim);font-size:.79rem;
+  letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;margin-bottom:12px}
+.frow{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.frow::-webkit-scrollbar{display:none}
+.fb{padding:5px 13px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--border);
+  background:var(--gray2);color:var(--text);font-size:.77rem;font-weight:700;transition:all .2s;
+  font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;flex-shrink:0}
+.fb.on{background:var(--green);color:#000;border-color:var(--green)}
+.fb:hover:not(.on){border-color:var(--lime);color:var(--white)}
+
+/* ─── LEAGUE BLOCK ─── */
+.lb{border-bottom:1px solid var(--border)}
+.lh{display:flex;align-items:center;gap:9px;padding:13px 20px 9px;cursor:pointer;transition:background .15s}
+.lh:hover{background:rgba(255,255,255,.009)}
+.lfl{font-size:1rem}
+.ln{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:.96rem;
+  letter-spacing:1px;text-transform:uppercase;flex:1}
+.lct{font-size:.67rem;color:var(--dim);background:var(--gray2);padding:2px 7px;border-radius:999px}
+.lch{color:var(--dim);font-size:.78rem;transition:transform .2s}
+.lch.op{transform:rotate(180deg)}
+.mrows{display:none}.mrows.show{display:block}
+
+/* ─── MATCH CARD ─── */
+.mc{
+  display:grid;
+  grid-template-columns:1fr 140px 1fr;
+  align-items:center;
+  padding:14px 20px;
+  border-top:1px solid var(--border);
+  cursor:pointer;
+  transition:background .15s;
+  gap:8px;
+}
+.mc:hover{background:rgba(0,200,83,.022)}
+
+/* home side */
+.mc-home{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.mc-away{display:flex;align-items:center;justify-content:flex-start;gap:10px}
+.mc-tname{font-size:.87rem;font-weight:600;color:var(--text);line-height:1.3}
+.mc-tname.win{font-weight:800;color:var(--white)}
+.mc-tname.home-name{text-align:right}
+
+/* center score column */
+.mc-center{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mc-scores{display:flex;align-items:center;gap:6px}
+.mc-num{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;line-height:1;color:var(--dim);transition:color .2s}
+.mc-num.win{color:var(--white)}
+.mc-num.draw{color:var(--gold)}
+.mc-sep{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--border)}
+.mc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+
+/* result badges */
+.badge{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:.62rem;letter-spacing:1.5px;
+  padding:3px 9px;border-radius:5px;
+  white-space:nowrap;display:inline-block;margin-top:3px;
+}
+.badge.win {background:linear-gradient(135deg,#00c853,#1de96a);color:#000;box-shadow:0 2px 10px rgba(0,200,83,.45)}
+.badge.lost{background:linear-gradient(135deg,#ff1744,#ff5252);color:#fff;box-shadow:0 2px 10px rgba(255,23,68,.35)}
+.badge.draw{background:linear-gradient(135deg,#ffd600,#ffab00);color:#000;box-shadow:0 2px 10px rgba(255,214,0,.38)}
+.badge.live{background:linear-gradient(135deg,#ff1744,#ff5252);color:#fff;animation:pulse 1.2s infinite;box-shadow:0 0 10px rgba(255,23,68,.5)}
+.badge.soon{background:rgba(255,214,0,.1);color:var(--gold);border:1px solid rgba(255,214,0,.3)}
+
+/* status pill */
+.spill{font-family:'Barlow Condensed',sans-serif;font-size:.62rem;font-weight:700;
+  letter-spacing:.4px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.spill.ft{background:var(--gray);color:var(--dim)}
+.spill.lv{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+.spill.sn{background:rgba(255,214,0,.1);color:var(--gold);border:1px solid rgba(255,214,0,.25)}
+
+/* chat btn inside match */
+.mchat{background:none;border:1px solid var(--border);color:var(--dim);font-size:.7rem;
+  padding:2px 8px;border-radius:7px;transition:all .2s;display:inline-flex;align-items:center;gap:3px}
+.mchat:hover{border-color:var(--lime);color:var(--lime);background:rgba(0,200,83,.04)}
+.cbadge{background:var(--red);color:#fff;font-size:.58rem;padding:1px 4px;border-radius:999px;font-weight:700}
+
+/* team logo */
+.tlogo{object-fit:contain;flex-shrink:0}
+.tlogo-fb{border-radius:50%;background:var(--gray2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--dim);flex-shrink:0}
+
+/* ─── RIGHT PANEL ─── */
+.rpt{font-family:'Barlow Condensed',sans-serif;font-size:.97rem;font-weight:900;
+  letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-bottom:10px;
+  display:flex;align-items:center;gap:7px}
+.rdot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:pulse 1.2s infinite;flex-shrink:0}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s}
+.rcard:hover{border-color:var(--lime)}
+.rcard-lg{font-size:.6rem;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.rcard-body{display:flex;align-items:center;gap:7px}
+.rt{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rt-name{font-size:.66rem;font-weight:700;text-align:center;color:var(--text);line-height:1.2}
+.rscore{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:5px;text-align:center;min-width:52px}
+.pcrd{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:15px;margin-bottom:11px}
+.trnd{padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.trnd:last-child{border-bottom:none;padding-bottom:0}
+.trnd-c{font-size:.65rem;color:var(--dim)}
+.trnd-n{font-weight:700;font-size:.87rem}
+.trnd-k{font-size:.7rem;color:var(--dim)}
+.sgg{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)}
+.sgg:last-child{border-bottom:none;padding-bottom:0}
+.fwbtn{padding:4px 12px;border-radius:999px;border:1.5px solid var(--lime);background:none;
+  color:var(--lime);font-weight:700;font-size:.74rem;transition:all .2s;
+  font-family:'Barlow Condensed',sans-serif}
+.fwbtn:hover,.fwbtn.fwd{background:var(--lime);color:#000}
+
+/* ─── MODAL ─── */
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.91);z-index:500;
+  display:none;align-items:center;justify-content:center;
+  padding:14px;backdrop-filter:blur(8px)}
+#ov.on{display:flex}
+#mdl{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  width:100%;max-width:640px;max-height:91vh;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 28px 80px rgba(0,0,0,.8);
+  animation:su .28s ease}
+.mh{padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mttl{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:900;letter-spacing:1px}
+#mclose{background:none;border:none;color:var(--dim);font-size:1.3rem;padding:3px;border-radius:50%;transition:all .2s}
+#mclose:hover{color:var(--white);background:var(--gray)}
+#mscore{padding:24px 20px;background:linear-gradient(180deg,var(--gray2) 0%,var(--card) 100%);
+  border-bottom:1px solid var(--border);text-align:center;flex-shrink:0}
+.msrow{display:flex;align-items:center;justify-content:center;gap:14px}
+.msteam{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:110px}
+.msteam-name{font-weight:700;font-size:.9rem;text-align:center;line-height:1.3}
+#mbigscore{font-family:'Bebas Neue',sans-serif;font-size:3.4rem;letter-spacing:12px;color:var(--white);line-height:1}
+.ms-st{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px}
+.mtabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.mtab{flex:1;padding:11px;text-align:center;font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;font-size:.88rem;letter-spacing:1px;color:var(--dim);
+  border-bottom:3px solid transparent;transition:all .2s;background:none;
+  border-top:none;border-left:none;border-right:none}
+.mtab.on{color:var(--lime);border-bottom-color:var(--lime)}
+#chatpanel{display:flex;flex-direction:column;flex:1;overflow:hidden}
+#infopanel{padding:18px;overflow-y:auto;flex:1;display:none}
+#chatmsgs{flex:1;overflow-y:auto;padding:13px}
+.cmsg{display:flex;gap:8px;margin-bottom:10px}
+.cmav{width:30px;height:30px;background:var(--gray2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.cmb{flex:1}
+.cmhdr{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.cmn{font-weight:700;font-size:.8rem}
+.cmt{color:var(--dim);font-size:.7rem}
+.cmtxt{font-size:.86rem;color:var(--text);line-height:1.4}
+.own{flex-direction:row-reverse}
+.own .cmb{text-align:right}
+.own .cmhdr{flex-direction:row-reverse}
+.own .cmtxt{background:rgba(0,200,83,.08);border:1px solid rgba(0,200,83,.17);
+  border-radius:9px;padding:6px 10px;display:inline-block}
+#chatinprow{display:flex;gap:8px;padding:11px 14px;border-top:1px solid var(--border);
+  flex-shrink:0;background:var(--card)}
+#chatinp{flex:1;background:var(--gray2);border:1px solid var(--border);border-radius:999px;
+  padding:8px 16px;color:var(--white);font-size:.9rem;outline:none;transition:border-color .2s}
+#chatinp:focus{border-color:var(--lime)}
+#chatinp::placeholder{color:var(--dim)}
+#chatsend{background:var(--green);border:none;border-radius:50%;width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+  color:#000;transition:all .2s;flex-shrink:0}
+#chatsend:hover{background:var(--lime);transform:scale(1.08)}
+.nomsg{text-align:center;color:var(--dim);padding:28px 14px;font-size:.87rem}
+.nomsg .be{font-size:2.4rem;display:block;margin-bottom:9px}
+
+/* ─── SETUP MODAL ─── */
+#sov{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:600;
+  display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(8px)}
+#smdl{background:var(--card);border:1px solid var(--border);border-radius:18px;
+  width:100%;max-width:520px;max-height:91vh;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 28px 80px rgba(0,0,0,.9)}
+.sbody{padding:20px;overflow-y:auto;flex:1}
+.slbl{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:.82rem;
+  letter-spacing:1px;color:var(--dim);text-transform:uppercase;margin-bottom:8px;display:block}
+.sinp{width:100%;background:var(--gray2);border:1px solid var(--border);border-radius:9px;
+  padding:10px 14px;color:var(--white);font-size:.95rem;outline:none;transition:border-color .2s}
+.sinp:focus{border-color:var(--lime)}
+.avgrid{display:flex;flex-wrap:wrap;gap:7px}
+.avopt{width:46px;height:46px;background:var(--gray2);border:2px solid var(--border);
+  border-radius:50%;font-size:1.35rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.avopt.sel{border-color:var(--lime);background:rgba(0,200,83,.1)}
+.avopt:hover{border-color:var(--green)}
+.cgrid{display:flex;flex-wrap:wrap;gap:6px}
+.copt{padding:5px 11px;border-radius:999px;border:1.5px solid var(--border);
+  background:var(--gray2);color:var(--text);font-size:.77rem;font-weight:700;
+  display:inline-flex;align-items:center;gap:5px;transition:all .2s}
+.copt.sel{border-color:var(--lime);background:rgba(0,200,83,.1);color:var(--white)}
+.copt:hover{border-color:var(--green)}
+.sftr{padding:14px 22px;border-top:1px solid var(--border);flex-shrink:0}
+#sbtn{width:100%;padding:13px;background:var(--green);border:none;border-radius:10px;
+  color:#000;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:900;
+  letter-spacing:2px;transition:all .2s}
+#sbtn:hover{background:var(--lime)}
+#sbtn:disabled{opacity:.4}
+
+/* ─── PROFILE ─── */
+.profhdr{background:linear-gradient(180deg,#0d2a15 0%,var(--card) 100%);
+  padding:32px 20px 22px;border-bottom:1px solid var(--border);text-align:center}
+.profav{width:78px;height:78px;background:var(--gray2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:2.5rem;
+  border:3px solid var(--green);margin:0 auto 12px}
+.profname{font-family:'Bebas Neue',sans-serif;font-size:1.65rem;letter-spacing:2px}
+.profhnd{color:var(--dim);font-size:.82rem;margin-bottom:12px}
+.profclubs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+.profclub{padding:3px 9px;border-radius:999px;border:1px solid var(--border);
+  font-size:.73rem;background:var(--gray2);display:inline-flex;align-items:center;gap:4px}
+.profstats{display:flex;justify-content:center;gap:28px}
+.psn{font-weight:700;font-size:1.05rem}
+.psl{color:var(--dim);font-size:.73rem}
+.epbtn{margin:12px auto 0;display:block;padding:6px 18px;border-radius:999px;
+  border:1.5px solid var(--border);background:none;color:var(--white);
+  font-weight:700;font-size:.82rem;transition:all .2s}
+.epbtn:hover{border-color:var(--lime);color:var(--lime)}
+
+/* ─── ANIMATIONS ─── */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes su{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:fi .28s ease}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){#rp{display:none}#main{margin-right:0}}
+@media(max-width:720px){#sidebar{display:none}#main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="sov">
+  <div id="smdl">
+    <div class="mh">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:1.8rem">⚽</span>
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:1.45rem;letter-spacing:2px;
+          background:linear-gradient(135deg,#22f078,#ffd600);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+          BIENVENIDO A FUTBOLRED
+        </span>
+      </div>
+    </div>
+    <div class="sbody">
+      <div style="margin-bottom:20px">
+        <label class="slbl">Tu nombre</label>
+        <input class="sinp" id="s-name" placeholder="Ej: GoldenBoot99" oninput="ck()"/>
+      </div>
+      <div style="margin-bottom:20px">
+        <label class="slbl">@ usuario (opcional)</label>
+        <input class="sinp" id="s-handle" placeholder="goldenboot99"/>
+      </div>
+      <div style="margin-bottom:20px">
+        <label class="slbl">Tu avatar</label>
+        <div class="avgrid" id="avgrid"></div>
+      </div>
+      <div>
+        <label class="slbl">Equipos favoritos (hasta 5)</label>
+        <div class="cgrid" id="cgrid"></div>
+        <div id="ccnt" style="margin-top:7px;font-size:.74rem;color:var(--dim)">Seleccionados: 0/5</div>
+      </div>
+    </div>
+    <div class="sftr">
+      <button id="sbtn" onclick="doSetup()" disabled>⚽ ENTRAR AL CAMPO</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATCH MODAL -->
+<div id="ov" onclick="closeOv(event)">
+  <div id="mdl">
+    <div class="mh">
+      <div>
+        <div id="mlg" style="font-size:.64rem;color:var(--dim);letter-spacing:1px;text-transform:uppercase"></div>
+        <div class="mttl" id="mttl"></div>
+      </div>
+      <button id="mclose" onclick="closeOv()">✕</button>
+    </div>
+    <div id="mscore">
+      <div id="mslg" style="font-size:.66rem;text-transform:uppercase;letter-spacing:2px;color:var(--dim);margin-bottom:14px"></div>
+      <div class="msrow">
+        <div class="msteam">
+          <div id="mhlogo"></div>
+          <div class="msteam-name" id="mhname"></div>
+          <div id="mhbadge"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <div id="mbigscore"></div>
+          <div class="ms-st"><span id="mspill" class="spill ft"></span></div>
+        </div>
+        <div class="msteam">
+          <div id="malogo"></div>
+          <div class="msteam-name" id="maname"></div>
+          <div id="mabadge"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mtabs">
+      <button class="mtab on" onclick="switchMTab('chat',this)">💬 CHAT EN VIVO</button>
+      <button class="mtab" onclick="switchMTab('info',this)">📊 INFO</button>
+    </div>
+    <div id="chatpanel">
+      <div id="chatmsgs"></div>
+      <div id="chatinprow">
+        <input id="chatinp" placeholder="Opina sobre el partido..." onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button id="chatsend" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+    <div id="infopanel"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="logo"><span>⚽</span><span>FutbolRed</span></div>
+    <nav>
+      <button class="nv on" onclick="goTab('feed',this)"><i>🏠</i> Inicio</button>
+      <button class="nv" onclick="goTab('today',this)" id="todaybtn"><i>📅</i> Partidos HOY</button>
+      <button class="nv" onclick="goTab('explore',this)"><i>🔍</i> Explorar</button>
+      <button class="nv" onclick="goTab('profile',this)"><i>👤</i> Mi Perfil</button>
+    </nav>
+    <div id="sb-usr" onclick="goTab('profile',null)">
+      <div class="sbav" id="sbavico">⚽</div>
+      <div>
+        <div id="sbname" style="font-weight:700;font-size:.88rem"></div>
+        <div id="sbhdl" style="color:var(--dim);font-size:.74rem"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- FEED -->
+    <div id="feed" class="sec on">
+      <div class="sth">
+        <div class="tabs">
+          <div class="tab on">Para ti</div>
+          <div class="tab">Siguiendo</div>
+          <div class="tab">Mis Equipos</div>
+        </div>
+      </div>
+      <div id="composer">
+        <div id="c-av" class="cav">⚽</div>
+        <div id="c-right">
+          <textarea id="post-inp" placeholder="¡Opina sobre el fútbol! ⚽" oninput="ckPost()"></textarea>
+          <div class="cact">
+            <div class="cicos">
+              <button class="cico">📷</button>
+              <button class="cico">📊</button>
+              <button class="cico">😄</button>
+            </div>
+            <button id="post-btn" onclick="doPost()" disabled>PUBLICAR</button>
+          </div>
+        </div>
+      </div>
+      <div id="feedposts"></div>
+    </div>
+
+    <!-- TODAY -->
+    <div id="today" class="sec">
+      <div class="today-top">
+        <div class="today-ttl">📅 Partidos HOY</div>
+        <div class="today-dt" id="todaydt"></div>
+        <div class="frow" id="lfilters"></div>
+      </div>
+      <div id="llist"></div>
+      <div id="updtime" style="padding:20px;text-align:center;color:var(--dim);font-size:.79rem"></div>
+    </div>
+
+    <!-- EXPLORE -->
+    <div id="explore" class="sec">
+      <div class="sth"><div style="padding:16px 18px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.05rem;letter-spacing:2px">🔍 EXPLORAR</div></div>
+      <div id="expllist"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profile" class="sec">
+      <div class="profhdr">
+        <div class="profav" id="profav">⚽</div>
+        <div class="profname" id="profname">—</div>
+        <div class="profhnd" id="profhnd">@usuario</div>
+        <div class="profclubs" id="profclubs"></div>
+        <div class="profstats">
+          <div style="text-align:center"><div class="psn" id="profpc">0</div><div class="psl">Posts</div></div>
+          <div style="text-align:center"><div class="psn">0</div><div class="psl">Siguiendo</div></div>
+          <div style="text-align:center"><div class="psn">0</div><div class="psl">Seguidores</div></div>
+        </div>
+        <button class="epbtn" onclick="document.getElementById('sov').style.display='flex'">Editar perfil</button>
+      </div>
+      <div id="profposts"></div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside id="rp">
+    <div style="margin-bottom:14px">
+      <div class="rpt">⚽ DESTACADOS HOY</div>
+      <div id="rfeat"></div>
+    </div>
+    <div class="pcrd">
+      <div class="rpt">🔥 TENDENCIAS</div>
+      <div id="rtrends"></div>
+    </div>
+    <div class="pcrd">
+      <div class="rpt">👥 SUGERIDOS</div>
+      <div id="rsug"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// ── LOGOS ──────────────────────────────────────────────────────────────────
+const TL={
+  "Arsenal FC":"https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg",
+  "Real Madrid":"https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg",
+  "FC Barcelona":"https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
+  "Manchester City":"https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+  "Chelsea FC":"https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg",
+  "Liverpool FC":"https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
+  "Paris Saint-Germain":"https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
+  "Bayer Leverkusen":"https://upload.wikimedia.org/wikipedia/en/5/59/Bayer_04_Leverkusen_logo.svg",
+  "Bodoe/Glimt":"https://upload.wikimedia.org/wikipedia/en/8/89/FK_Bod%C3%B8%2FGlimt_logo.svg",
+  "Sporting CP":"https://upload.wikimedia.org/wikipedia/en/f/f1/Sporting_CP_%28logo%29.svg",
+  "Brighton & Hove Albion":"https://upload.wikimedia.org/wikipedia/en/f/fd/Brighton_%26_Hove_Albion_logo.svg",
+  "Aston Villa":"https://upload.wikimedia.org/wikipedia/en/9/9f/Aston_Villa_FC_crest_%282016%29.svg",
+  "Nottingham Forest":"https://upload.wikimedia.org/wikipedia/en/e/e5/Nottingham_Forest_F.C._logo.svg",
+  "Newcastle United":"https://upload.wikimedia.org/wikipedia/en/5/56/Newcastle_United_Logo.svg",
+  "Manchester United":"https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg",
+  "Wolverhampton Wanderers":"https://upload.wikimedia.org/wikipedia/en/f/fc/Wolverhampton_Wanderers.svg",
+  "Tottenham Hotspur":"https://upload.wikimedia.org/wikipedia/en/b/b4/Tottenham_Hotspur.svg",
+  "Crystal Palace":"https://upload.wikimedia.org/wikipedia/en/0/0c/Crystal_Palace_FC_logo.svg",
+  "Athletic Bilbao":"https://upload.wikimedia.org/wikipedia/en/9/98/Club_Athletic_de_Bilbao_logo.svg",
+  "Atletico Madrid":"https://upload.wikimedia.org/wikipedia/en/f/f4/Atletico_de_madrid_logo.png",
+  "Real Sociedad San Sebastian":"https://upload.wikimedia.org/wikipedia/en/f/f1/Real_Sociedad_logo.svg",
+  "RC Celta de Vigo":"https://upload.wikimedia.org/wikipedia/en/1/12/RC_Celta_de_Vigo_logo.svg",
+  "Valencia CF":"https://upload.wikimedia.org/wikipedia/en/c/ce/Valenciacf.svg",
+  "Deportivo Alaves":"https://upload.wikimedia.org/wikipedia/en/4/46/Deportivo_Alav%C3%A9s_logo_%282020%29.svg",
+  "Getafe CF":"https://upload.wikimedia.org/wikipedia/en/6/6b/Getafe_CF.svg",
+  "Real Betis Seville":"https://upload.wikimedia.org/wikipedia/en/1/13/Real_betis_logo.svg",
+  "Bayern Munich":"https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282002%E2%80%932017%29.svg",
+  "Borussia Dortmund":"https://upload.wikimedia.org/wikipedia/commons/6/67/Borussia_Dortmund_logo.svg",
+  "Borussia Monchengladbach":"https://upload.wikimedia.org/wikipedia/commons/8/81/Borussia_M%C3%B6nchengladbach_logo.svg",
+  "SC Freiburg":"https://upload.wikimedia.org/wikipedia/de/f/f1/SC-Freiburg_Logo-neu.svg",
+  "RB Leipzig":"https://upload.wikimedia.org/wikipedia/en/0/04/RB_Leipzig_2014_logo.svg",
+  "FC Augsburg":"https://upload.wikimedia.org/wikipedia/de/b/b5/FC_Augsburg_logo.svg",
+  "1. FC Heidenheim":"https://upload.wikimedia.org/wikipedia/commons/9/93/1._FC_Heidenheim_1846.svg",
+  "TSG Hoffenheim":"https://upload.wikimedia.org/wikipedia/commons/6/64/TSG_Logo-Standard_4c.svg",
+  "1. FC Cologne":"https://upload.wikimedia.org/wikipedia/en/5/53/FC_Cologne_logo.svg",
+  "Union Berlin":"https://upload.wikimedia.org/wikipedia/commons/4/44/1._FC_Union_Berlin_Logo.svg",
+  "Werder Bremen":"https://upload.wikimedia.org/wikipedia/commons/b/be/SV-Werder-Bremen-Logo.svg",
+  "AC Milan":"https://upload.wikimedia.org/wikipedia/commons/d/d0/Logo_of_AC_Milan.svg",
+  "Inter Milano":"https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg",
+  "Juventus Turin":"https://upload.wikimedia.org/wikipedia/commons/1/15/Juventus_FC_2017_icon_%28black%29.svg",
+  "SSC Napoli":"https://upload.wikimedia.org/wikipedia/commons/2/2d/SSC_Napoli.svg",
+  "Torino FC":"https://upload.wikimedia.org/wikipedia/commons/0/0c/Logo_Torino_FC_2016.svg",
+  "Genoa CFC":"https://upload.wikimedia.org/wikipedia/en/f/f5/Genoa_CFC.svg",
+  "AS Roma":"https://upload.wikimedia.org/wikipedia/en/f/f7/AS_Roma_logo_%282017%29.svg",
+  "Atalanta BC":"https://upload.wikimedia.org/wikipedia/en/6/66/AtalantaBC.svg",
+  "Udinese Calcio":"https://upload.wikimedia.org/wikipedia/en/1/17/Udinese_Calcio_logo.svg",
+  "Pisa SC":"https://upload.wikimedia.org/wikipedia/commons/2/2c/Pisa_SC_logo.svg",
+  "Bologna FC":"https://upload.wikimedia.org/wikipedia/commons/e/e8/Bologna_F.C._1909_logo.svg",
+  "Hellas Verona":"https://upload.wikimedia.org/wikipedia/en/5/5e/Hellas_Verona_FC_logo.svg",
+  "AS Monaco":"https://upload.wikimedia.org/wikipedia/en/b/ba/AS_Monaco_FC.svg",
+  "Olympique Marseille":"https://upload.wikimedia.org/wikipedia/commons/d/d8/Olympique_Marseille_logo.svg",
+  "Olympique Lyon":"https://upload.wikimedia.org/wikipedia/en/5/5c/Olympique_Lyonnais_%28logo%29.svg",
+  "Lille OSC":"https://upload.wikimedia.org/wikipedia/commons/1/18/Loskm.svg",
+  "FC Lorient":"https://upload.wikimedia.org/wikipedia/en/f/f0/FC_Lorient_logo.svg",
+  "OGC Nice":"https://upload.wikimedia.org/wikipedia/en/2/27/OGC_Nice_logo.svg",
+  "Stade Rennais FC":"https://upload.wikimedia.org/wikipedia/en/b/b7/Stade_Rennais_FC.svg",
+  "Racing Club De Lens":"https://upload.wikimedia.org/wikipedia/en/4/41/RC_Lens_logo.svg",
+  "FC Metz":"https://upload.wikimedia.org/wikipedia/en/2/25/FC_Metz_logo.svg",
+  "Toulouse FC":"https://upload.wikimedia.org/wikipedia/en/c/c8/Toulouse_FC_2018.svg",
+  "Colorado Rapids":"https://upload.wikimedia.org/wikipedia/en/0/00/Colorado_Rapids_logo.svg",
+  "Los Angeles Galaxy":"https://upload.wikimedia.org/wikipedia/en/5/5b/Los_Angeles_Galaxy_logo.svg",
+  "Los Angeles FC":"https://upload.wikimedia.org/wikipedia/en/2/2f/LAFC_Logo.svg",
+  "FC Dallas":"https://upload.wikimedia.org/wikipedia/en/5/52/FC_Dallas_logo.svg",
+  "Nashville SC":"https://upload.wikimedia.org/wikipedia/en/5/5c/Nashville_SC_logo.svg",
+  "Minnesota United FC":"https://upload.wikimedia.org/wikipedia/en/b/b3/Minnesota_United_FC_%282017%29.svg",
+  "New York Red Bulls":"https://upload.wikimedia.org/wikipedia/en/9/90/New_York_Red_Bulls_logo.svg",
+  "CF Montreal":"https://upload.wikimedia.org/wikipedia/en/4/48/Logo_CF_Montr%C3%A9al.svg",
+  "Portland Timbers":"https://upload.wikimedia.org/wikipedia/en/5/5c/Portland_Timbers_logo.svg",
+  "Vancouver Whitecaps FC":"https://upload.wikimedia.org/wikipedia/en/d/da/Vancouver_Whitecaps_FC_logo.svg",
+  "Saint Louis City SC":"https://upload.wikimedia.org/wikipedia/en/3/38/St._Louis_City_SC_logo.svg",
+  "Seattle Sounders":"https://upload.wikimedia.org/wikipedia/en/4/4a/Seattle_Sounders_FC.svg",
+};
+
+function logo(name,sz=32){
+  const abbr=(name||'?').slice(0,2).toUpperCase();
+  const url=TL[name];
+  if(!url) return `<div class="tlogo-fb" style="width:${sz}px;height:${sz}px;font-size:${Math.max(8,sz*.3)}px">${abbr}</div>`;
+  return `<img class="tlogo" src="${url}" width="${sz}" height="${sz}" alt="${name}"
+    onerror="this.outerHTML='<div class=\\"tlogo-fb\\" style=\\"width:${sz}px;height:${sz}px;font-size:${Math.max(8,sz*.3)}px\\">${abbr}</div>'">`;
+}
+
+function badge(hs,as,side,status){
+  if(status==='LIVE') return `<span class="badge live">🔴 EN VIVO</span>`;
+  if(status==='UPCOMING') return `<span class="badge soon">PRÓXIMO</span>`;
+  const draw=hs===as;
+  if(draw) return `<span class="badge draw">DRAW</span>`;
+  const win=(side==='home'&&hs>as)||(side==='away'&&as>hs);
+  return win?`<span class="badge win">WIN</span>`:`<span class="badge lost">LOST</span>`;
+}
+
+// ── DATA ───────────────────────────────────────────────────────────────────
+const LEAGUES=[
+  {id:'ucl',name:'Champions League',flag:'🏆',color:'#1a56c4',matches:[
+    {id:'ucl1',home:'Bayer Leverkusen',away:'Arsenal FC',hs:1,as:1,status:'FT'},
+    {id:'ucl2',home:'Real Madrid',away:'Manchester City',hs:3,as:0,status:'FT'},
+    {id:'ucl3',home:'Paris Saint-Germain',away:'Chelsea FC',hs:5,as:2,status:'FT'},
+    {id:'ucl4',home:'Bodoe/Glimt',away:'Sporting CP',hs:3,as:0,status:'FT'},
+  ]},
+  {id:'epl',name:'Premier League',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',color:'#7952b3',matches:[
+    {id:'epl1',home:'Brighton & Hove Albion',away:'Arsenal FC',hs:0,as:1,status:'FT'},
+    {id:'epl2',home:'Aston Villa',away:'Chelsea FC',hs:1,as:4,status:'FT'},
+    {id:'epl3',home:'Manchester City',away:'Nottingham Forest',hs:2,as:2,status:'FT'},
+    {id:'epl4',home:'Newcastle United',away:'Manchester United',hs:2,as:1,status:'FT'},
+    {id:'epl5',home:'Wolverhampton Wanderers',away:'Liverpool FC',hs:2,as:1,status:'FT'},
+    {id:'epl6',home:'Tottenham Hotspur',away:'Crystal Palace',hs:1,as:3,status:'FT'},
+  ]},
+  {id:'lla',name:'La Liga',flag:'🇪🇸',color:'#c0392b',matches:[
+    {id:'ll1',home:'Athletic Bilbao',away:'FC Barcelona',hs:0,as:1,status:'FT'},
+    {id:'ll2',home:'Atletico Madrid',away:'Real Sociedad San Sebastian',hs:3,as:2,status:'FT'},
+    {id:'ll3',home:'RC Celta de Vigo',away:'Real Madrid',hs:1,as:2,status:'FT'},
+    {id:'ll4',home:'Valencia CF',away:'Deportivo Alaves',hs:3,as:2,status:'FT'},
+    {id:'ll5',home:'Getafe CF',away:'Real Betis Seville',hs:2,as:0,status:'FT'},
+  ]},
+  {id:'bun',name:'Bundesliga',flag:'🇩🇪',color:'#d4000c',matches:[
+    {id:'bl1',home:'Bayern Munich',away:'Borussia Monchengladbach',hs:4,as:1,status:'FT'},
+    {id:'bl2',home:'Borussia Dortmund',away:'1. FC Cologne',hs:2,as:1,status:'FT'},
+    {id:'bl3',home:'SC Freiburg',away:'Bayer Leverkusen',hs:3,as:3,status:'FT'},
+    {id:'bl4',home:'RB Leipzig',away:'FC Augsburg',hs:2,as:1,status:'FT'},
+    {id:'bl5',home:'1. FC Heidenheim',away:'TSG Hoffenheim',hs:2,as:4,status:'FT'},
+    {id:'bl6',home:'Union Berlin',away:'Werder Bremen',hs:1,as:4,status:'FT'},
+  ]},
+  {id:'ser',name:'Serie A',flag:'🇮🇹',color:'#024494',matches:[
+    {id:'sa1',home:'AC Milan',away:'Inter Milano',hs:1,as:0,status:'FT'},
+    {id:'sa2',home:'Juventus Turin',away:'Pisa SC',hs:4,as:0,status:'FT'},
+    {id:'sa3',home:'SSC Napoli',away:'Torino FC',hs:2,as:1,status:'FT'},
+    {id:'sa4',home:'Genoa CFC',away:'AS Roma',hs:2,as:1,status:'FT'},
+    {id:'sa5',home:'Atalanta BC',away:'Udinese Calcio',hs:2,as:2,status:'FT'},
+    {id:'sa6',home:'Bologna FC',away:'Hellas Verona',hs:1,as:2,status:'FT'},
+  ]},
+  {id:'lg1',name:'Ligue 1',flag:'🇫🇷',color:'#003189',matches:[
+    {id:'l1a',home:'Paris Saint-Germain',away:'AS Monaco',hs:1,as:3,status:'FT'},
+    {id:'l1b',home:'Olympique Marseille',away:'Olympique Lyon',hs:3,as:2,status:'FT'},
+    {id:'l1c',home:'Lille OSC',away:'FC Lorient',hs:1,as:1,status:'FT'},
+    {id:'l1d',home:'OGC Nice',away:'Stade Rennais FC',hs:0,as:4,status:'FT'},
+    {id:'l1e',home:'Racing Club De Lens',away:'FC Metz',hs:3,as:0,status:'FT'},
+  ]},
+  {id:'mls',name:'MLS',flag:'🇺🇸',color:'#1a4b8c',matches:[
+    {id:'m1',home:'Colorado Rapids',away:'Los Angeles Galaxy',hs:4,as:1,status:'FT'},
+    {id:'m2',home:'Los Angeles FC',away:'FC Dallas',hs:1,as:0,status:'FT'},
+    {id:'m3',home:'Nashville SC',away:'Minnesota United FC',hs:3,as:1,status:'FT'},
+    {id:'m4',home:'New York Red Bulls',away:'CF Montreal',hs:0,as:3,status:'FT'},
+    {id:'m5',home:'Portland Timbers',away:'Vancouver Whitecaps FC',hs:1,as:4,status:'FT'},
+    {id:'m6',home:'Saint Louis City SC',away:'Seattle Sounders',hs:0,as:1,status:'FT'},
+  ]},
+];
+
+const CLUBS=[
+  {id:1,n:'Real Madrid'},{id:2,n:'FC Barcelona'},{id:3,n:'Atletico Madrid'},
+  {id:4,n:'Manchester City'},{id:5,n:'Liverpool FC'},{id:6,n:'Arsenal FC'},
+  {id:7,n:'Chelsea FC'},{id:8,n:'Manchester United'},{id:9,n:'Bayern Munich'},
+  {id:10,n:'Borussia Dortmund'},{id:11,n:'Paris Saint-Germain'},{id:12,n:'Juventus Turin'},
+  {id:13,n:'Inter Milano'},{id:14,n:'AC Milan'},{id:15,n:'SSC Napoli'},
+  {id:16,n:'AS Monaco'},{id:17,n:'Olympique Marseille'},{id:18,n:'Bayer Leverkusen'},
+  {id:19,n:'Colorado Rapids'},{id:20,n:'AS Roma'},
+];
+const AVS=['⚽','🦁','🐉','🦅','🔥','⚡','🌟','💎','🏆','🐯','🎯','🦈','🦊','🐺','🎪'];
+
+const POSTS=[
+  {id:1,u:'GoldenBoot_99',av:'🔥',txt:'¡Real Madrid 3-0 al City en Champions! Mbappé, Bellingham y Vini imparables. El Bernabéu rugió como pocas veces 🔥👑 #UCL',lk:1247,cm:238,rp:461,t:'2m',liked:false},
+  {id:2,u:'TácticaTotal',av:'🧠',txt:'PSG 5-2 al Chelsea en Champions y pierde 1-3 con Monaco en Ligue 1... El fútbol es increíblemente impredecible 😤',lk:883,cm:192,rp:329,t:'8m',liked:false},
+  {id:3,u:'CuléForever',av:'💙',txt:'Barcelona gana 1-0 al Athletic. Pedri fue el mejor de la cancha. El Barça sigue imparable 🔵🔴',lk:621,cm:147,rp:183,t:'15m',liked:false},
+  {id:4,u:'SerieA_Lover',av:'🦅',txt:'DERBY DE MILÁN 🔴⬛ AC Milan 1-0 Inter con gol al 78. El San Siro fue una locura. Decisivo de cara al Scudetto 🏆',lk:974,cm:364,rp:287,t:'22m',liked:false},
+  {id:5,u:'MonacoGang',av:'🔴',txt:'MONACO 3-1 AL PSG. Ganar 5-2 en Champions y perder así en Ligue 1... ¡El fútbol es INCREÍBLE! 😂❤️ #Monaco',lk:1856,cm:542,rp:701,t:'41m',liked:false},
+  {id:6,u:'BundesligaFan',av:'⚡',txt:'Bayern aplasta 4-1 al Gladbach mientras Dortmund gana el derby vs Colonia. ¡La Bundesliga está encendida! 🇩🇪🔥',lk:512,cm:88,rp:144,t:'35m',liked:false},
+  {id:7,u:'MLSFanatic',av:'🌟',txt:'Colorado Rapids 4-1 LA Galaxy! Y Vancouver 4-1 al Portland en el Cascadia Derby 🌊🇺🇸 #MLS',lk:389,cm:94,rp:77,t:'1h',liked:false},
+];
+
+const CHATS={
+  ucl2:[
+    {id:1,u:'GoldenBoot_99',av:'🔥',txt:'REAL MADRID 3-0 MANCHESTER CITY!!! Los Blancos son INVENCIBLES en Europa 👑⚽',t:'FT'},
+    {id:2,u:'TácticaTotal',av:'🧠',txt:'City sin ideas. 3 goles abajo para la vuelta... demasiado para remontar 🤔',t:'FT'},
+    {id:3,u:'MadridistaSiempre',av:'👑',txt:'Mbappé + Bellingham + Vini. La triple amenaza más bestial de Europa 🔥🔥🔥',t:'FT'},
+  ],
+  ucl3:[
+    {id:1,u:'PSGHeartbreak',av:'🗼',txt:'PSG 5-2 Chelsea! Dembélé fue un cohete toda la noche 🗼🔥',t:'FT'},
+    {id:2,u:'ChelseaBlue',av:'💙',txt:'Perdemos 2-5 pero hay vuelta en Stamford Bridge. Todo puede pasar 💙',t:'FT'},
+  ],
+  ucl1:[{id:1,u:'GunnerForever',av:'🔴',txt:'Empate 1-1 en Leverkusen. Buen resultado para el Emirates! ¡Vamos Arsenal! 🔴⚪',t:'FT'}],
+  sa1:[
+    {id:1,u:'SerieA_Lover',av:'🦅',txt:'DERBY DE MILÁN! Gol de AC Milan al 78. El San Siro literalmente temblaba 🔴⬛',t:'FT'},
+    {id:2,u:'InterFan',av:'⬛',txt:'Partido para olvidar. Pero el campeonato es largo. #ForzaInter 💪',t:'FT'},
+  ],
+  l1a:[
+    {id:1,u:'MonacoGang',av:'🔴',txt:'MONACO 3-1 AL PSG! HISTÓRICO! Este equipo es brutal 🔴⚪',t:'FT'},
+    {id:2,u:'PSGBoss',av:'🗼',txt:'Vergonzoso. Ganar 5-2 en Champions y perder así en Ligue 1 😤',t:'FT'},
+  ],
+  epl3:[
+    {id:1,u:'ForestFan',av:'🌲',txt:'¡PUNTO DE ORO EN EL ETIHAD! Nottingham Forest saca el empate 🌲🔴',t:'FT'},
+    {id:2,u:'CitizenBlue',av:'🔵',txt:'Noche que olvidar después del 0-3 en Champions 😤',t:'FT'},
+  ],
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let usr=null, selAv='⚽', selClubs=[], posts=[...POSTS],
+    chats=JSON.parse(JSON.stringify(CHATS)),
+    curMatch=null, lgFilt='all', coll={}, fwd={};
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtn=n=>n>=1000?(n/1000).toFixed(1)+'k':n;
+function getMatch(id){for(const l of LEAGUES){const m=l.matches.find(x=>x.id===id);if(m)return{m,l};}return null;}
+
+// ── SETUP ─────────────────────────────────────────────────────────────────
+function initSetup(){
+  document.getElementById('avgrid').innerHTML=AVS.map(a=>
+    `<button class="avopt${a===selAv?' sel':''}" onclick="pickAv('${a}',this)">${a}</button>`).join('');
+  document.getElementById('cgrid').innerHTML=CLUBS.map(c=>
+    `<button class="copt${selClubs.includes(c.id)?' sel':''}" onclick="togClub(${c.id},this)">
+      ${logo(c.n,16)} ${esc(c.n)}</button>`).join('');
+  ck();
+}
+function pickAv(a,btn){selAv=a;document.querySelectorAll('.avopt').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+function togClub(id,btn){
+  if(selClubs.includes(id)){selClubs=selClubs.filter(x=>x!==id);btn.classList.remove('sel');}
+  else if(selClubs.length<5){selClubs.push(id);btn.classList.add('sel');}
+  document.getElementById('ccnt').textContent=`Seleccionados: ${selClubs.length}/5`;
+  ck();
+}
+function ck(){document.getElementById('sbtn').disabled=!(document.getElementById('s-name').value.trim()&&selClubs.length);}
+function doSetup(){
+  const n=document.getElementById('s-name').value.trim();
+  if(!n||!selClubs.length)return;
+  const h=document.getElementById('s-handle').value.trim()||n.toLowerCase().replace(/\s+/g,'_');
+  usr={name:n,handle:h,av:selAv,clubs:[...selClubs]};
+  document.getElementById('sov').style.display='none';
+  const sbu=document.getElementById('sb-usr');sbu.style.display='flex';
+  document.getElementById('sbavico').textContent=usr.av;
+  document.getElementById('sbname').textContent=usr.name;
+  document.getElementById('sbhdl').textContent='@'+usr.handle;
+  document.getElementById('c-av').textContent=usr.av;
+  renderProfile();
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+function goTab(t,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById(t).classList.add('on');
+  document.querySelectorAll('.nv').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  if(t==='today')renderToday();
+  if(t==='profile')renderProfile();
+  if(t==='explore')renderExplore();
+}
+
+// ── FEED ──────────────────────────────────────────────────────────────────
+function renderFeed(){
+  document.getElementById('feedposts').innerHTML=posts.map(p=>`
+    <div class="post">
+      <div class="pav">${p.av}</div>
+      <div class="pr">
+        <div class="ph"><span class="pn">${esc(p.u)}</span><span class="pt">· ${p.t}</span></div>
+        <div class="ptxt">${esc(p.txt)}</div>
+        <div class="pacts">
+          <button class="pa"><span>💬</span> ${fmtn(p.cm)}</button>
+          <button class="pa"><span>🔁</span> ${fmtn(p.rp)}</button>
+          <button class="pa${p.liked?' liked':''}" onclick="likePost(${p.id},this)">
+            <span>${p.liked?'❤️':'🤍'}</span> <span id="lk${p.id}">${fmtn(p.lk)}</span>
+          </button>
+          <button class="pa"><span>📤</span></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function likePost(id,btn){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  p.liked=!p.liked;p.lk+=p.liked?1:-1;
+  btn.classList.toggle('liked',p.liked);
+  btn.querySelector('span').textContent=p.liked?'❤️':'🤍';
+  document.getElementById('lk'+id).textContent=fmtn(p.lk);
+}
+function ckPost(){document.getElementById('post-btn').disabled=!document.getElementById('post-inp').value.trim();}
+function doPost(){
+  const txt=document.getElementById('post-inp').value.trim();
+  if(!txt||!usr)return;
+  posts.unshift({id:Date.now(),u:usr.name,av:usr.av,txt,lk:0,cm:0,rp:0,t:'ahora',liked:false});
+  document.getElementById('post-inp').value='';
+  document.getElementById('post-btn').disabled=true;
+  renderFeed();
+  const pc=document.getElementById('profpc');if(pc)pc.textContent=posts.filter(p=>p.u===usr.name).length;
+}
+
+// ── TODAY ─────────────────────────────────────────────────────────────────
+function renderToday(){
+  const d=new Date();
+  document.getElementById('todaydt').textContent=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('updtime').textContent=`Última actualización: ${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} — Datos reales de ligas de Europa y América`;
+  renderFilters();renderLeagues();
+}
+function renderFilters(){
+  const el=document.getElementById('lfilters');
+  el.innerHTML=`<button class="fb${lgFilt==='all'?' on':''}" onclick="setFilt('all')">🌍 Todos</button>`
+    +LEAGUES.map(l=>`<button class="fb${lgFilt===l.id?' on':''}" onclick="setFilt('${l.id}')">${l.flag} ${l.name}</button>`).join('');
+}
+function setFilt(id){lgFilt=id;renderFilters();renderLeagues();}
+function renderLeagues(){
+  const lgs=lgFilt==='all'?LEAGUES:LEAGUES.filter(l=>l.id===lgFilt);
+  document.getElementById('llist').innerHTML=lgs.map(lg=>{
+    const isOpen=!coll[lg.id];
+    const rows=lg.matches.map(m=>{
+      const cnt=(chats[m.id]||[]).length;
+      const hwin=m.status!=='UPCOMING'&&m.hs>m.as, awin=m.status!=='UPCOMING'&&m.as>m.hs, draw=m.hs===m.as&&m.status!=='UPCOMING';
+      const hNumCls=`mc-num${hwin?' win':draw?' draw':''}`;
+      const aNumCls=`mc-num${awin?' win':draw?' draw':''}`;
+      const pill=m.status==='FT'?`<span class="spill ft">FINAL</span>`:m.status==='LIVE'?`<span class="spill lv">EN VIVO</span>`:`<span class="spill sn">PRÓXIMO</span>`;
+      return `<div class="mc" onclick="openMatch('${m.id}','${esc(lg.name)}')">
+        <!-- HOME -->
+        <div class="mc-home">
+          <div style="text-align:right">
+            <div class="mc-tname home-name${hwin?' win':''}">${esc(m.home)}</div>
+            ${m.status!=='UPCOMING'?badge(m.hs,m.as,'home',m.status):''}
+          </div>
+          ${logo(m.home,36)}
+        </div>
+        <!-- CENTER -->
+        <div class="mc-center">
+          ${m.status!=='UPCOMING'?`
+            <div class="mc-scores">
+              <span class="${hNumCls}">${m.hs}</span>
+              <span class="mc-sep">—</span>
+              <span class="${aNumCls}">${m.as}</span>
+            </div>`:`<div style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold)">VS</div>`}
+          <div class="mc-meta">
+            ${pill}
+            <button class="mchat" onclick="event.stopPropagation();openMatch('${m.id}','${esc(lg.name)}')">
+              💬${cnt>0?`<span class="cbadge">${cnt}</span>`:''}
+            </button>
+          </div>
+        </div>
+        <!-- AWAY -->
+        <div class="mc-away">
+          ${logo(m.away,36)}
+          <div>
+            <div class="mc-tname${awin?' win':''}">${esc(m.away)}</div>
+            ${m.status!=='UPCOMING'?badge(m.hs,m.as,'away',m.status):''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="lb">
+      <div class="lh" onclick="togLg('${lg.id}')" style="border-left:3px solid ${lg.color}">
+        <span class="lfl">${lg.flag}</span>
+        <span class="ln">${lg.name}</span>
+        <span class="lct">${lg.matches.length} partidos</span>
+        <span class="lch${isOpen?' op':''}">▼</span>
+      </div>
+      <div class="mrows${isOpen?' show':''}">
+        ${rows}
+      </div>
+    </div>`;
+  }).join('');
+}
+function togLg(id){coll[id]=!coll[id];renderLeagues();}
+
+// ── MATCH MODAL ───────────────────────────────────────────────────────────
+function openMatch(id,lgName){
+  const r=getMatch(id);if(!r)return;
+  const {m,l}=r;
+  curMatch={...m,lgName:lgName||l.name};
+  document.getElementById('mlg').textContent=curMatch.lgName;
+  document.getElementById('mttl').textContent=`${m.home} vs ${m.away}`;
+  document.getElementById('mslg').textContent=curMatch.lgName;
+  document.getElementById('mhname').textContent=m.home;
+  document.getElementById('maname').textContent=m.away;
+  document.getElementById('mhlogo').innerHTML=logo(m.home,60);
+  document.getElementById('malogo').innerHTML=logo(m.away,60);
+  // big score
+  document.getElementById('mbigscore').textContent=m.status!=='UPCOMING'?`${m.hs} – ${m.as}`:'VS';
+  document.getElementById('mbigscore').style.fontFamily="'Bebas Neue',sans-serif";
+  document.getElementById('mbigscore').style.fontSize=m.status!=='UPCOMING'?'3.4rem':'2rem';
+  document.getElementById('mbigscore').style.letterSpacing=m.status!=='UPCOMING'?'12px':'4px';
+  document.getElementById('mbigscore').style.color=m.status!=='UPCOMING'?'var(--white)':'var(--gold)';
+  // status pill
+  const sp=document.getElementById('mspill');
+  sp.className='spill '+(m.status==='LIVE'?'lv':m.status==='FT'?'ft':'sn');
+  sp.textContent=m.status==='LIVE'?`🔴 EN VIVO`:m.status==='FT'?'PARTIDO FINAL':'PRÓXIMO';
+  // result badges in modal
+  document.getElementById('mhbadge').innerHTML=m.status!=='UPCOMING'?badge(m.hs,m.as,'home',m.status):'';
+  document.getElementById('mabadge').innerHTML=m.status!=='UPCOMING'?badge(m.hs,m.as,'away',m.status):'';
+  switchMTab('chat',document.querySelector('.mtab'));
+  renderChatMsgs();
+  document.getElementById('ov').classList.add('on');
+  setTimeout(()=>{const c=document.getElementById('chatmsgs');c.scrollTop=c.scrollHeight;},80);
+}
+function closeOv(e){if(!e||e.target===document.getElementById('ov'))document.getElementById('ov').classList.remove('on');}
+function switchMTab(t,btn){
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.mtab')[t==='chat'?0:1].classList.add('on');
+  document.getElementById('chatpanel').style.display=t==='chat'?'flex':'none';
+  document.getElementById('infopanel').style.display=t==='info'?'block':'none';
+  if(t==='info'&&curMatch){
+    const m=curMatch;
+    document.getElementById('infopanel').innerHTML=`
+      <div style="display:flex;justify-content:space-around;gap:16px;margin-bottom:20px">
+        ${['home','away'].map(side=>`<div style="text-align:center">
+          ${logo(m[side],72)}
+          <div style="margin-top:10px;font-weight:700;font-size:.9rem">${esc(m[side])}</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--lime)">${m.status!=='UPCOMING'?m[side==='home'?'hs':'as']:'–'}</div>
+          <div style="font-size:.7rem;color:var(--dim);margin-bottom:6px">${side==='home'?'Local':'Visitante'}</div>
+          ${m.status!=='UPCOMING'?badge(m.hs,m.as,side,m.status):''}
+        </div>`).join('')}
+      </div>
+      <div style="background:var(--gray2);border-radius:10px;padding:14px;text-align:center;color:var(--dim);font-size:.87rem">
+        📊 Estadísticas detalladas disponibles próximamente
+      </div>`;
+  }
+}
+function renderChatMsgs(){
+  const msgs=chats[curMatch.id]||[];
+  const el=document.getElementById('chatmsgs');
+  el.innerHTML=msgs.length?msgs.map(m=>`
+    <div class="cmsg${m.me?' own':''}">
+      <div class="cmav">${m.av}</div>
+      <div class="cmb">
+        <div class="cmhdr"><span class="cmn">${esc(m.u)}</span><span class="cmt">${m.t}</span></div>
+        <div class="cmtxt">${esc(m.txt)}</div>
+      </div>
+    </div>`).join('')
+    :'<div class="nomsg"><span class="be">💬</span>Sé el primero en opinar sobre este partido</div>';
+  el.scrollTop=el.scrollHeight;
+}
+function sendChat(){
+  const inp=document.getElementById('chatinp'),txt=inp.value.trim();
+  if(!txt||!usr||!curMatch)return;
+  if(!chats[curMatch.id])chats[curMatch.id]=[];
+  chats[curMatch.id].push({id:Date.now(),u:usr.name,av:usr.av,txt,t:'FT',me:true});
+  inp.value='';renderChatMsgs();renderLeagues();
+}
+document.getElementById('chatinp').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+
+// ── PROFILE ───────────────────────────────────────────────────────────────
+function renderProfile(){
+  if(!usr)return;
+  document.getElementById('profav').textContent=usr.av;
+  document.getElementById('profname').textContent=usr.name;
+  document.getElementById('profhnd').textContent='@'+usr.handle;
+  const clubs=CLUBS.filter(c=>usr.clubs.includes(c.id));
+  document.getElementById('profclubs').innerHTML=clubs.map(c=>`<span class="profclub">${logo(c.n,14)} ${esc(c.n)}</span>`).join('');
+  const mp=posts.filter(p=>p.u===usr.name);
+  document.getElementById('profpc').textContent=mp.length;
+  document.getElementById('profposts').innerHTML=mp.length
+    ?mp.map(p=>`<div class="post"><div class="pav">${p.av}</div><div class="pr">
+      <div class="ph"><span class="pn">${esc(p.u)}</span><span class="pt">· ${p.t}</span></div>
+      <div class="ptxt">${esc(p.txt)}</div></div></div>`).join('')
+    :'<div class="nomsg" style="padding:36px 18px"><span class="be">📝</span>¡Aún no publicaste nada!</div>';
+}
+
+// ── EXPLORE ───────────────────────────────────────────────────────────────
+function renderExplore(){
+  const trends=['#UCL #RealMadrid3City0','#PSG5Chelsea2Champions','#DerbiDeMilan #SerieA',
+    '#Monaco3PSG1 Impresionante','#Bundesliga Bayern4Gladbach1','#MLS Colorado4Galaxy1','#PremierLeague #Arsenal'];
+  document.getElementById('expllist').innerHTML=trends.map(t=>`
+    <div class="post" style="cursor:pointer">
+      <div style="flex:1"><div style="color:var(--dim);font-size:.72rem">Tendencia · Fútbol</div>
+      <div style="font-weight:700;font-size:.97rem">${esc(t)}</div>
+      <div style="color:var(--dim);font-size:.74rem">${(Math.floor(Math.random()*60+10)*1000).toLocaleString()} publicaciones</div></div>
+      <span style="font-size:1.3rem">⚽</span>
+    </div>`).join('');
+}
+
+// ── RIGHT PANEL ───────────────────────────────────────────────────────────
+function renderRP(){
+  const FEAT=[
+    {lg:'Champions League 🏆',id:'ucl2',home:'Real Madrid',away:'Manchester City',hs:3,as:0},
+    {lg:'Champions League 🏆',id:'ucl3',home:'Paris Saint-Germain',away:'Chelsea FC',hs:5,as:2},
+    {lg:'Serie A 🇮🇹',id:'sa1',home:'AC Milan',away:'Inter Milano',hs:1,as:0},
+    {lg:'Ligue 1 🇫🇷',id:'l1a',home:'Paris Saint-Germain',away:'AS Monaco',hs:1,as:3},
+  ];
+  document.getElementById('rfeat').innerHTML=FEAT.map(f=>`
+    <div class="rcard" onclick="openMatch('${f.id}','${esc(f.lg)}')">
+      <div class="rcard-lg">${esc(f.lg)}</div>
+      <div class="rcard-body">
+        <div class="rt">
+          ${logo(f.home,28)}
+          <div class="rt-name">${esc(f.home.split(' ').slice(0,2).join(' '))}</div>
+          ${badge(f.hs,f.as,'home','FT')}
+        </div>
+        <div>
+          <div class="rscore">${f.hs}–${f.as}</div>
+        </div>
+        <div class="rt">
+          ${logo(f.away,28)}
+          <div class="rt-name">${esc(f.away.split(' ').slice(0,2).join(' '))}</div>
+          ${badge(f.hs,f.as,'away','FT')}
+        </div>
+      </div>
+    </div>`).join('');
+
+  const TRND=['#RealMadrid3City0','#PSG5Chelsea2','#DerbiDeMilan','#Monaco3PSG1','#Bundesliga'];
+  document.getElementById('rtrends').innerHTML=TRND.map(t=>`
+    <div class="trnd"><div class="trnd-c">Tendencia · Fútbol</div>
+    <div class="trnd-n">${esc(t)}</div>
+    <div class="trnd-k">${(Math.floor(Math.random()*60+10)*1000).toLocaleString()} posts</div></div>`).join('');
+
+  const SUGG=[{n:'GoldenBoot_99',av:'🔥',c:'Real Madrid · Liverpool'},
+    {n:'TácticaTotal',av:'🧠',c:'Bayern · Juventus'},{n:'MonacoGang',av:'🔴',c:'Monaco · PSG'}];
+  document.getElementById('rsug').innerHTML=SUGG.map(u=>`
+    <div class="sgg">
+      <span style="font-size:1.15rem">${u.av}</span>
+      <div style="flex:1"><div style="font-weight:700;font-size:.84rem">${esc(u.n)}</div>
+      <div style="font-size:.7rem;color:var(--dim)">⚽ ${esc(u.c)}</div></div>
+      <button class="fwbtn${fwd[u.n]?' fwd':''}" id="fw${u.n}" onclick="doFw('${u.n}')">${fwd[u.n]?'✓':'Seguir'}</button>
+    </div>`).join('');
+}
+function doFw(n){
+  fwd[n]=!fwd[n];
+  const b=document.getElementById('fw'+n);
+  if(b){b.textContent=fwd[n]?'✓':'Seguir';b.classList.toggle('fwd',fwd[n]);}
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+initSetup();renderFeed();renderRP();
+</script>
+</body>
+</html>
